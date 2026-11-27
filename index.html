@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>$GUARD — GuardAI Token</title>
+  <meta name="description" content="Official GuardAI token on Solana. Powering free AI malware & threat analysis for everyone." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #05070b;
+      --panel: #0a0f16;
+      --line: rgba(255,255,255,0.08);
+      --text: #e6edf3;
+      --muted: #7d8b9c;
+      --cyan: #22d3ee;
+      --purple: #a78bfa;
+      --green: #00ff9c;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .bg-grid {
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 80% 50% at 50% 0%, #000 20%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.35;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .blob-1 { width: 500px; height: 500px; background: #7c3aed; top: -200px; left: -150px; }
+    .blob-2 { width: 420px; height: 420px; background: #0891b2; bottom: -180px; right: -100px; }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 40px 20px 80px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 60px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #7c3aed, #22d3ee);
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      box-shadow: 0 0 28px rgba(124, 58, 237, 0.45);
+    }
+
+    .brand h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+    .brand h1 span { color: var(--cyan); }
+    .brand p { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      font-size: 0.8rem;
+      color: var(--green);
+      background: rgba(0,255,156,0.06);
+    }
+    .badge i {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 64px;
+    }
+
+    .token-logo {
+      width: 140px;
+      height: 140px;
+      border-radius: 32px;
+      margin: 0 auto 28px;
+      background: linear-gradient(135deg, #7c3aed, #22d3ee);
+      display: grid;
+      place-items: center;
+      font-size: 64px;
+      box-shadow: 0 0 60px rgba(124, 58, 237, 0.4);
+      border: 2px solid rgba(255,255,255,0.1);
+    }
+
+    .hero h2 {
+      font-size: clamp(2.4rem, 6vw, 3.6rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      margin-bottom: 12px;
+    }
+    .hero h2 span { color: var(--cyan); }
+
+    .ticker {
+      display: inline-block;
+      background: linear-gradient(135deg, rgba(124,58,237,0.25), rgba(34,211,238,0.15));
+      border: 1px solid rgba(167,139,250,0.4);
+      color: var(--purple);
+      font-weight: 700;
+      font-size: 1.1rem;
+      padding: 6px 18px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1.1rem;
+      max-width: 520px;
+      margin: 0 auto 32px;
+      line-height: 1.6;
+    }
+
+    .cta-row {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      border-radius: 14px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: 0.15s;
+    }
+    .btn.primary {
+      background: linear-gradient(135deg, #00ff9c, #22d3ee);
+      color: #041016;
+    }
+    .btn.primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn.ghost {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--text);
+    }
+    .btn.ghost:hover { border-color: rgba(255,255,255,0.25); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      margin-bottom: 48px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
+    .card h3 {
+      font-size: 1.05rem;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 48px;
+    }
+    @media (max-width: 600px) {
+      .stats { grid-template-columns: 1fr; }
+    }
+    .stat {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+    }
+    .stat .num {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--cyan);
+    }
+    .stat .label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .section-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    .tokenomics {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 28px;
+      margin-bottom: 48px;
+    }
+    .tokenomics-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 0.95rem;
+    }
+    .tokenomics-row:last-child { border-bottom: none; }
+    .tokenomics-row span:last-child {
+      font-weight: 600;
+      color: var(--cyan);
+    }
+
+    .how {
+      margin-bottom: 48px;
+    }
+    .steps {
+      display: grid;
+      gap: 14px;
+    }
+    .step {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .step-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #7c3aed, #22d3ee);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+    .step h4 { margin-bottom: 4px; }
+    .step p { color: var(--muted); font-size: 0.88rem; }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+    }
+    footer a {
+      color: var(--cyan);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">🛡</div>
+        <div>
+          <h1>Guard<span>AI</span></h1>
+          <p>Official Token</p>
+        </div>
+      </div>
+      <div class="badge"><i></i> Solana</div>
+    </header>
+
+    <section class="hero">
+      <div class="token-logo">🛡</div>
+      <div class="ticker">$GUARD</div>
+      <h2>The Guard<span>AI</span> Token</h2>
+      <p>
+        Powering free, open AI malware & threat analysis for everyone.
+        No accounts. No subscriptions. Just protection.
+      </p>
+      <div class="cta-row">
+        <a class="btn primary" href="https://pump.fun" target="_blank" rel="noopener">
+          Launch / Buy on pump.fun
+        </a>
+        <a class="btn ghost" href="https://guard-ai-self.vercel.app" target="_blank" rel="noopener">
+          Open GuardAI Scanner
+        </a>
+      </div>
+    </section>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="num">1B</div>
+        <div class="label">Total Supply</div>
+      </div>
+      <div class="stat">
+        <div class="num">SOL</div>
+        <div class="label">Network</div>
+      </div>
+      <div class="stat">
+        <div class="num">$GUARD</div>
+        <div class="label">Ticker</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>🛡 Real Utility</h3>
+        <p>Tied to GuardAI — a free static malware & code threat analyzer used by real people. Not pure meme.</p>
+      </div>
+      <div class="card">
+        <h3>⚡ Solana Speed</h3>
+        <p>Fast, cheap transactions. Built for the next wave of on-chain tools and community.</p>
+      </div>
+      <div class="card">
+        <h3>🌍 Free Forever</h3>
+        <p>GuardAI stays free. The token supports the mission of accessible cybersecurity tools.</p>
+      </div>
+    </div>
+
+    <section class="tokenomics">
+      <h3 class="section-title">Tokenomics</h3>
+      <div class="tokenomics-row">
+        <span>Name</span>
+        <span>GuardAI</span>
+      </div>
+      <div class="tokenomics-row">
+        <span>Ticker</span>
+        <span>$GUARD</span>
+      </div>
+      <div class="tokenomics-row">
+        <span>Chain</span>
+        <span>Solana</span>
+      </div>
+      <div class="tokenomics-row">
+        <span>Total Supply</span>
+        <span>1,000,000,000</span>
+      </div>
+      <div class="tokenomics-row">
+        <span>Decimals</span>
+        <span>6 or 9 (standard)</span>
+      </div>
+    </section>
+
+    <section class="how">
+      <h3 class="section-title">How to get $GUARD</h3>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div>
+            <h4>Get a Solana wallet</h4>
+            <p>Install Phantom or Solflare and create a wallet.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div>
+            <h4>Add some SOL</h4>
+            <p>Buy a small amount of SOL on any exchange and send it to your wallet.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div>
+            <h4>Launch or buy the token</h4>
+            <p>Go to pump.fun (or your preferred launcher), connect your wallet, and create / buy $GUARD.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Built for the GuardAI community · 
+      <a href="https://guard-ai-self.vercel.app" target="_blank">GuardAI Scanner</a> · 
+      Not financial advice
+    </footer>
+  </div>
+</body>
+</html>
